@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Viewer } from './scene.js';
 import { AIRCRAFT, PARTS, PART_BY_ID, HOTSPOTS } from './parts.js';
+import { mountControls } from './controls.js';
 import { CHAPTERS } from './tour.js';
 import { t } from './i18n.js';
 
@@ -20,6 +21,7 @@ const state = {
 };
 
 const viewer = new Viewer($('#gl'));
+const ctl = mountControls(viewer, $('#ctlPanel'), () => state.lang);
 let booted = false;
 
 /* ---------------- i18n ---------------- */
@@ -33,6 +35,7 @@ function applyLang() {
   renderTour();
   renderBoard();
   updateHud();
+  if (state.mode === 'controls') ctl.render();
 }
 
 /* ---------------- theme ---------------- */
@@ -60,8 +63,10 @@ function partCard(id) {
 
 function renderSheet() {
   const sheet = $('#sheet');
+  document.getElementById('app').dataset.sel = state.selected ? '1' : '';
   sheet.hidden = false;
   $('#tourbar').hidden = true;
+  if (state.mode === 'controls' && !state.selected) { sheet.hidden = true; return; }
   const p = state.selected ? partCard(state.selected) : null;
   if (p) {
     $('#sheetKicker').textContent = p.kicker;
@@ -128,15 +133,30 @@ function setRailFromEvent(ev) {
 function animateExplode(v) { viewer.setExplode(v); state.exploded = v; updateHud(); }
 
 /* ---------------- modes ---------------- */
+// frame the whole aircraft beside the controls panel: below the top bar on phones, away from the panel side on wide screens
+function frameControls() {
+  const narrow = innerWidth < 720 || innerHeight > innerWidth * 1.15 && innerWidth < 900;
+  const f = viewer._stageFit(145, 22);
+  const t = f.target.clone();
+  if (narrow) t.y -= f.dist * 0.17;
+  else {
+    const s = f.dist * 0.14 * (document.documentElement.dir === 'rtl' ? -1 : 1);
+    t.x += 0.82 * s; t.z += 0.57 * s;
+  }
+  viewer.setCamera({ az: 145, el: 22, dist: f.dist * (narrow ? 1.3 : 1.32), target: t });
+}
+
 function setMode(mode) {
   state.mode = mode;
   document.getElementById('app').dataset.mode = mode;
   $$('.tab').forEach(b => b.classList.toggle('is-on', b.dataset.tab === mode));
   if (mode !== 'cabin') { state.inside = false; viewer.setCabin(false, false); }
   if (mode === 'explore') { viewer.attach(); viewer.setExplode(0); viewer.select(null); viewer.fitStage(); }
-  if (mode === 'explode') { viewer.select(null); if (viewer.explodeTarget < 40) animateExplode(70); viewer.setCamera({ az: 44, el: 14 }); }
+  if (mode === 'explode') { viewer.select(null); if (viewer.explodeTarget < 40) animateExplode(70); viewer.setCamera({ az: 44, el: 14, dist: viewer._stageFit(44, 14).dist * 2.2 }); }
   if (mode === 'cabin') { viewer.select(null); viewer.setCabin(true, false); }
   if (mode === 'tour') { state.chapter = 0; applyChapter(0); }
+  if (mode === 'controls') { viewer.attach(); viewer.setExplode(0); state.exploded = 0; viewer.select(null); frameControls(); updateHud(); }
+  ctl.show(mode === 'controls');
   renderSheet();
 }
 

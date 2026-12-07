@@ -116,6 +116,9 @@
     <div class="board-scale"><i></i><span>0 — 10 م</span></div>
   </section>
 
+  <!-- flight controls panel -->
+  <section class="ctl" id="ctlPanel" hidden></section>
+
   <!-- bottom tabs -->
   <nav class="tabs" id="tabs">
     <button class="tab is-on" data-tab="explore" type="button">
@@ -129,6 +132,10 @@
     <button class="tab" data-tab="cabin" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16v12H4z"/><path d="M4 10h16"/><path d="M8 10v8M12 10v8M16 10v8"/></svg>
       <span data-i18n="tab.cabin">المقصورة</span>
+    </button>
+    <button class="tab" data-tab="controls" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="var(--bg-1)"/><circle cx="15" cy="12" r="2" fill="var(--bg-1)"/><circle cx="8" cy="18" r="2" fill="var(--bg-1)"/></svg>
+      <span data-i18n="tab.controls">التحكم</span>
     </button>
     <button class="tab" data-tab="tour" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 5.5h17v10h-17z"/><path d="M8 19h8"/><path d="M12 15.5V19"/><path d="M7.5 11l3-2.6 2.4 1.8 3.6-3"/></svg>
@@ -167,6 +174,6 @@
   <div class="toast" id="toast" hidden></div>
 </div>
 
-<script type="module" src="./js/app.js?v=3"></script>
+<script type="module" src="./js/app.js?v=4"></script>
 </body>
 </html>
