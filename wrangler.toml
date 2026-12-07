@@ -1,0 +1,4 @@
+# Cloudflare Pages. The site is static: `public/` is uploaded as-is, there is no build step.
+name = "aerolab"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-06"

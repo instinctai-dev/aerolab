@@ -1,0 +1,14 @@
+{
+  "name": "aerolab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arabic-first interactive 3D aircraft PWA: rotate, explode, detach a part, cabin cutaway and a blueprint lecture board.",
+  "scripts": {
+    "start": "python3 -m http.server 8099 --directory public",
+    "preview": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public --project-name aerolab --branch main"
+  },
+  "devDependencies": {
+    "wrangler": "^3.114.17"
+  }
+}
