@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { PARTS, PART_BY_ID } from './parts.js';
+import { buildControlSurfaces, setDeflection } from './surfaces.js';
 
 const DEG = Math.PI / 180;
 const THEMES = {
@@ -160,6 +161,12 @@ export class Viewer {
       return found || root;
     })();
     this.modelRoot = modelRoot;
+    // cut flaps, ailerons, elevators and rudder out of the one-piece wing and tail
+    try {
+      const hosts = {};
+      modelRoot.children.forEach((c) => { hosts[c.name.replace(/_/g, ' ')] = c; });
+      this.surfaces = buildControlSurfaces(modelRoot, hosts);
+    } catch (err) { console.warn('control surfaces', err); this.surfaces = []; }
     const partNodes = modelRoot.children.filter((c) => c.name);
     for (const node of partNodes) {
       const name = node.name.replace(/_/g, ' ');
@@ -430,6 +437,10 @@ export class Viewer {
     else { this.scene.background = null; }
   }
 
+  /* ---------- control surfaces ---------- */
+  setSurface(name, deg) { setDeflection(this.surfaces || [], name, deg); }
+  surfaceAngle(name) { const c = (this.surfaces || []).find((x) => x.name === name); return c ? (c.angle || 0) : 0; }
+
   /* ---------- explode ---------- */
   setExplode(v, instant = false) {
     this.explodeTarget = Math.max(0, Math.min(100, v));
@@ -451,11 +462,15 @@ export class Viewer {
     this.selected = name || null;
     if (name && this.parts.has(name)) {
       const p = this.parts.get(name);
-      p.mats.forEach((m) => {
+      // the wing and tail read as one assembly with the control surfaces cut out of them
+      const fam = [p];
+      if (name === 'Wings') for (const q of this.parts.values()) { if (/^(Inboard flap|Outboard flap|Aileron)/.test(q.name)) fam.push(q); }
+      if (name === 'Tail') for (const q of this.parts.values()) { if (/^(Elevator|Rudder)/.test(q.name)) fam.push(q); }
+      fam.forEach((f) => f.mats.forEach((m) => {
         if (m.emissive) { m.emissive.setHex(this.accent); m.emissiveIntensity = 1.1; }
-      });
+      }));
       for (const q of this.parts.values()) {
-        if (q.name === name) continue;
+        if (fam.includes(q)) continue;
         q.mats.forEach((m) => { if (m.color) m.color.setHex(m.userData.baseColor).multiplyScalar(this.theme === 'dark' ? 0.55 : 0.8); });
       }
       p.outlines = p.meshes.map((mesh) => {
@@ -475,7 +490,7 @@ export class Viewer {
   _clearHighlight() {
     if (!this.selected || !this.parts.has(this.selected)) return;
     const p = this.parts.get(this.selected);
-    p.mats.forEach((m) => {
+    for (const q of this.parts.values()) q.mats.forEach((m) => {
       if (m.emissive) {
         m.emissive.setHex(m.userData.baseEmissive || 0x000000);
         m.emissiveIntensity = m.userData.baseEmissiveIntensity != null ? m.userData.baseEmissiveIntensity : 1;

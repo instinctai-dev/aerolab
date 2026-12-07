@@ -203,5 +203,51 @@ export const PARTS = [
   },
 ];
 
+
+// ---- control surfaces, cut out of the wing and tail in surfaces.js ----
+// +x is the pilot's left in this model. Explode vectors follow the host part (wing or tail) and add a little spread.
+const CTL = { ar: 'أسطح التحكم', en: 'Control surfaces' };
+const side = (s) => s === 'L' ? { ar: 'يسار', en: 'left' } : { ar: 'يمين', en: 'right' };
+const travel = (v, ar) => ({ k: { ar: 'مدى الحركة المعتاد', en: 'Typical travel' }, v: { ar: ar || v, en: v } });
+function ctl(id, ar, en, descAr, descEn, chips, explode) {
+  return { id, cat: CTL, name: { ar, en }, desc: { ar: descAr, en: descEn }, chips, explode };
+}
+const FLAP_DESC = {
+  ar: 'الفلاب (Flap) سطح على الحافة الخلفية للجناح، بيتمدد ويتدلّى لتحت في الإقلاع والهبوط. بيزوّد تحدّب الجناح (camber) ومساحته فيرتفع أقصى معامل رفع، وتقدر الطيارة تطير بسرعة أقل. التمن سحب (drag) أكبر، ولذلك بيتجمّع تاني في الكروز. على الإقلاع بيتفتح قليل، وعلى الهبوط بيتفتح أكتر.',
+  en: 'A flap sits on the wing trailing edge and hinges down for take-off and landing. It adds camber and area, which raises the maximum lift coefficient so the aircraft can fly slower. The price is more drag, which is why it is retracted in cruise. Partly open for take-off, further open for landing.',
+};
+const PARTS_CTL = [];
+for (const s of ['L', 'R']) {
+  const x = s === 'L' ? 1 : -1, sd = side(s);
+  PARTS_CTL.push(ctl(`Inboard flap ${s}`,
+    `الفلاب الداخلي (${sd.ar})`, `Inboard flap · ${sd.en}`,
+    FLAP_DESC.ar, FLAP_DESC.en,
+    [travel('0 – 40°'), { k: { ar: 'الوظيفة', en: 'Role' }, v: { ar: 'رفع عالٍ', en: 'High lift' } }],
+    [x * 0.07, -0.30, -0.10]));
+  PARTS_CTL.push(ctl(`Outboard flap ${s}`,
+    `الفلاب الخارجي (${sd.ar})`, `Outboard flap · ${sd.en}`,
+    FLAP_DESC.ar, FLAP_DESC.en,
+    [travel('0 – 40°'), { k: { ar: 'الوظيفة', en: 'Role' }, v: { ar: 'رفع عالٍ', en: 'High lift' } }],
+    [x * 0.17, -0.31, -0.12]));
+  PARTS_CTL.push(ctl(`Aileron ${s}`,
+    `الإيلرون (${sd.ar})`, `Aileron · ${sd.en}`,
+    'الإيلرون (Aileron) هو سطح التحكم في الدوران الجانبي (Roll). بيتحرك بشكل متعاكس بين الجناحين: لما إيلرون ينزل التاني يطلع، فيزيد الرفع على جناح ويقل على الجناح التاني، وتميل الطيارة حوالين محورها الطولي. موضعه عند طرف الجناح عشان ياخد أطول ذراع عزم ممكن.',
+    'The aileron controls roll. The two move in opposite directions: when one goes down the other goes up, so lift rises on one wing and falls on the other and the aircraft rotates about its longitudinal axis. It sits near the wing tip to get the longest possible moment arm.',
+    [travel('± 20 – 25°'), { k: { ar: 'يتحكم في', en: 'Controls' }, v: { ar: 'الدوران Roll', en: 'Roll' } }],
+    [x * 0.27, -0.29, -0.14]));
+  PARTS_CTL.push(ctl(`Elevator ${s}`,
+    `الإليفيتور (${sd.ar})`, `Elevator · ${sd.en}`,
+    'الإليفيتور (Elevator) هو الجزء المتحرك في الذيل الأفقي، وبيتحكم في الميل لفوق وتحت (Pitch). لما حافته الخلفية تطلع بيتولّد على الذيل قوة لتحت فينزل الذيل وترفع الأنف. وعلى الطائرات التجارية الذيل الأفقي كله بيتحرك أيضًا لضبط التوازن (trim) بدل ما الطيار يفضل ماسك العصا.',
+    'The elevator is the moving part of the horizontal tail and controls pitch. Raising its trailing edge produces a downward force on the tail, which pushes the tail down and the nose up. On airliners the whole horizontal stabiliser also moves for trim, so the pilot does not have to hold the column.',
+    [travel('± 20 – 25°'), { k: { ar: 'يتحكم في', en: 'Controls' }, v: { ar: 'الميل Pitch', en: 'Pitch' } }],
+    [x * 0.10, 0.17, -0.36]));
+}
+PARTS_CTL.push(ctl('Rudder', 'الرادر (دفة الاتجاه)', 'Rudder',
+  'الرادر (Rudder) هو الجزء المتحرك في الذيل الرأسي، وبيتحكم في الانعطاف حوالين المحور الرأسي (Yaw). استخدامه الأساسي تعويض الدفع غير المتماثل لو محرك وقف، ومحاذاة الطيارة مع المدرج في الهبوط بهوا جانبي. مداه بيتقلل تلقائيًا مع زيادة السرعة عشان ما يحمّلش الذيل فوق طاقته.',
+  'The rudder is the moving part of the vertical tail and controls yaw. Its main jobs are countering asymmetric thrust after an engine failure and lining the aircraft up with the runway in a crosswind. Its travel is reduced automatically as speed rises so it cannot overload the fin.',
+  [travel('up to ≈ 30°', 'حتى ≈ 30°'), { k: { ar: 'يتحكم في', en: 'Controls' }, v: { ar: 'الانعطاف Yaw', en: 'Yaw' } }],
+  [0, 0.25, -0.38]));
+PARTS.push(...PARTS_CTL);
+
 export const PART_BY_ID = Object.fromEntries(PARTS.map(p => [p.id, p]));
 export const HOTSPOTS = ['Cockpit glass', 'Wings', 'Engines', 'Tail'];
