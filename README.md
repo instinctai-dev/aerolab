@@ -145,3 +145,11 @@ Handy for review, screenshots and lectures. They can be combined.
   dimensions measured from the file.
 - The cabin interior is procedural (seats, bins, floor, light strips), not part of the GLB.
 - The blueprint board is a screen mode, not an export: it is meant to be shown, not printed.
+
+
+## Update: flight controls
+
+- **Cut-out control surfaces.** The GLB ships the wing and tail as one piece each, so `public/js/surfaces.js` cuts inboard and outboard flaps, ailerons, elevators and the rudder out of them at load time. Triangles are clipped exactly on the hinge and span planes and the cuts are closed with ribs. Hinge positions come from the planform measured off the mesh; the chord fractions and spans are typical airliner layout, not data from the model.
+- **Each surface is its own part** (9 new ones), with a bilingual description, and separates in the exploded view.
+- **Controls tab** (`public/js/controls.js`): sliders for flaps, ailerons, elevators and rudder, Cruise / Take-off / Landing presets, and an effect line per control. The aircraft leans the way the surface would push it. The lean is exaggerated for teaching and is not a flight simulation.
+- Service worker cache bumped to `aerolab-v4`.

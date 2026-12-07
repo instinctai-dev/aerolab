@@ -1,7 +1,7 @@
-const VERSION = 'aerolab-v3';
+const VERSION = 'aerolab-v4';
 const CORE = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/app.js', './js/scene.js', './js/parts.js', './js/tour.js', './js/i18n.js',
+  './js/app.js', './js/scene.js', './js/parts.js', './js/tour.js', './js/i18n.js', './js/surfaces.js', './js/controls.js',
   './vendor/three.module.js',
   './vendor/jsm/controls/OrbitControls.js',
   './vendor/jsm/loaders/GLTFLoader.js',
